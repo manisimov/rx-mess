@@ -34,6 +34,8 @@ struct modbus_t {
     uint8_t buffer[256];
     size_t received_bytes;
     size_t expected_size;
+    size_t bytes_to_transmit;
+    size_t transmit_index;
     status_t status;
 };
 static struct modbus_t modbus;
@@ -48,6 +50,14 @@ static void enable_receiver(void) {
 static void disable_receiver(void) {
     SCI2.SCR.BIT.RIE = 0;
     SCI2.SCR.BIT.RE = 0;
+}
+
+static void enable_transmitter(void) {
+    SCI2.SCR.BIT.TIE = 1;
+    SCI2.SCR.BIT.TE = 1;
+}
+
+static void disable_transmitter(void) {
 }
 
 // Interrupt on error
@@ -69,6 +79,24 @@ void INT_Excep_SCI2_RXI2(void) {
         disable_receiver();
         modbus.status = STATUS_ADU_PROCESSING;
     }
+}
+
+void  INT_Excep_SCI2_TXI2(void) {
+    uint8_t t_byte;
+
+    leds_toggle(LEDS_LED5);
+    t_byte = modbus.buffer[modbus.transmit_index];
+    SCI2.TDR = t_byte;
+    modbus.transmit_index++;
+    if (modbus.transmit_index >= modbus.bytes_to_transmit) {
+        // this was the last one. Disable this interrupt and enable transmit end interrupt
+        SCI2.SCR.BIT.TIE = 0;
+        SCI2.SCR.BIT.TEIE = 1;
+    }
+}
+
+// Transmission end interrupt
+void  INT_Excep_SCI2_TEI2(void) {
 }
 
 void uart_init(void) {
@@ -96,6 +124,12 @@ void uart_start(void) {
     IPR(SCI2, RXI2) = 1;
     IEN(SCI2, RXI2) = 1;
 
+    IPR(SCI2, TXI2) = 1;
+    IEN(SCI2, TXI2) = 1;
+
+    IPR(SCI2, TEI2) = 1;
+    IEN(SCI2, TEI2) = 1;
+
     timer = clocktime_now();
     modbus.status = STATUS_RECEIVING;
     enable_receiver();
@@ -108,7 +142,10 @@ void uart_task(void) {
     if (modbus.status == STATUS_ADU_PROCESSING) {
         transmit_size = modbus_process_adu(modbus.buffer, modbus.received_bytes);
         if (transmit_size > 0) {
+            modbus.bytes_to_transmit = transmit_size;
+            modbus.transmit_index    = 0;
             modbus.status = STATUS_TRANSMITTING;
+            enable_transmitter();
         } else {
             // TODO receive again
         }

@@ -480,9 +480,9 @@ void  INT_Excep_SCI1_TEI1(void){ }
 //;0x037C  SCI2_RXI2
 //void  INT_Excep_SCI2_RXI2(void){ }
 //;0x0380  SCI2_TXI2
-void  INT_Excep_SCI2_TXI2(void){ }
+//void  INT_Excep_SCI2_TXI2(void){ }
 //;0x0384  SCI2_TEI2
-void  INT_Excep_SCI2_TEI2(void){ }
+//void  INT_Excep_SCI2_TEI2(void){ }
 //;0x0388  SCI3_ERI3
 void  INT_Excep_SCI3_ERI3(void){ }
 //;0x038C  SCI3_RXI3
