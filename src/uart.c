@@ -26,6 +26,7 @@ typedef enum {
     STATUS_RECEIVING,
     STATUS_ADU_PROCESSING,
     STATUS_TRANSMITTING,
+    STATUS_TRANSMISSION_END,
     STATUS_ERROR
 } status_t;
 
@@ -58,6 +59,9 @@ static void enable_transmitter(void) {
 }
 
 static void disable_transmitter(void) {
+    SCI2.SCR.BIT.TIE = 0;
+    SCI2.SCR.BIT.TEIE = 0;
+    SCI2.SCR.BIT.TE = 0;
 }
 
 // Interrupt on error
@@ -97,6 +101,9 @@ void  INT_Excep_SCI2_TXI2(void) {
 
 // Transmission end interrupt
 void  INT_Excep_SCI2_TEI2(void) {
+    disable_transmitter();
+    modbus.status = STATUS_RECEIVING;
+    enable_receiver();
 }
 
 void uart_init(void) {
