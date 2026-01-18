@@ -1,0 +1,122 @@
+#include "iodefine.h"
+#include "interrupt_handlers.h"
+#include "cpu.h"
+
+#include "main_loop_timer.h"
+#include "buttons.h"
+#include "leds.h"
+#include "clocktime.h"
+#include "adc.h"
+#include "uart.h"
+
+
+volatile static uint32_t test_u32;
+
+void uc_init(void)
+{
+    /* Set ICLK clock selector */
+    SYSTEM.SCKCR.BIT.ICK = 0;   // 0 - 96 MHz
+    SYSTEM.SCKCR.BIT.PCK = 1;   // 1 - 48 MHz
+    for(int i = 0; i < 1000; i++)
+    {
+        test_u32++;
+    }
+    SYSTEM.SCKCR.BIT.BCK = 1;   // 1 - 48 MHz
+    /* Test pin as output */
+    PORTE.DDR.BIT.B6 = 1;
+}
+
+void set_test_pin(void)
+{
+    PORTE.DR.BIT.B6 = 1;
+}
+
+void clear_test_pin(void)
+{
+    PORTE.DR.BIT.B6 = 0;
+}
+
+void toogle_test_pin(void)
+{
+    int value;
+
+    value = PORTE.DR.BIT.B6;
+    if(value == 0)
+    {
+        PORTE.DR.BIT.B6 = 1;
+    }
+    else
+    {
+        PORTE.DR.BIT.B6 = 0;
+    }
+}
+
+void main(void)
+{
+    uint64_t timer;
+
+    uc_init();
+    main_loop_timer_init();
+    clocktime_init();
+
+    buttons_init();
+    leds_init();
+    adc_init();
+    uart_init();
+
+
+    timer = clocktime_now();
+    int current_led = LEDS_LED4;
+    int clockwise = 0;
+    uint16_t delay = 6;
+
+    // may be start main_loop_timer interrupts only after initialization?
+    uart_start();
+    while (1) {
+        // [1] system tasks
+        buttons_task();
+        adc_task();
+        uart_task();
+
+        // [2] main App
+        if (buttons_is_pressed(BUTTON_LEFT)) {
+            clockwise = 0;
+        }
+
+        if (buttons_is_pressed(BUTTON_MIDDLE)) {
+        }
+
+        if (buttons_is_pressed(BUTTON_RIGHT)) {
+            clockwise = 1;
+        }
+
+        //if (clocktime_is_elapsed(timer, CLOCKTIME_1S)) {
+        delay = adc_get_value() / 40;
+        if (clocktime_is_elapsed(timer, delay)) {
+
+            if (clockwise)
+                current_led++;
+            else
+                current_led--;
+            if (current_led == LEDS_SIZE) {
+                current_led = LEDS_LED4;
+            } else if (current_led < 0) {
+                current_led = LEDS_SIZE - 1;
+            }
+
+            timer = clocktime_now();
+        }
+
+        /* for (int i = 0; i < LEDS_SIZE; i++) { */
+        /*     if (i == current_led) { */
+        /*         leds_on(i); */
+        /*     } else { */
+        /*         leds_off(i); */
+        /*     } */
+        /* } */
+
+        // [3] timing tasks
+        clocktime_10ms_inc();
+        main_loop_timer_wait();
+    }
+}
