@@ -40,6 +40,10 @@ void main_loop_timer_init(void) {
     MTU0.TIER.BIT.TGIEA = 1;        // Enable TGRA interrupt.
     IPR(MTU0, TGIA0) = 1;
     IEN(MTU0, TGIA0) = 1;
+
+}
+
+void main_loop_timer_start(void) {
     MTUA.TSTR.BIT.CST0 = 1;         // Start the timer.
 }
 

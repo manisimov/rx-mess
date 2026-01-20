@@ -2,6 +2,7 @@ import serial
 import time
 
 ser = serial.Serial(port='/dev/ttyUSB0', baudrate=19200)
+#ser = serial.Serial(port='/dev/ttyUSB0', baudrate=38460)
 #print(ser.get_settings())
 
 #ser.open()

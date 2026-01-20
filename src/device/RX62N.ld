@@ -77,7 +77,8 @@ SECTIONS
 		__DTOR_END__ = .;
 		_mdata = .;
 	}
-	.istack 0x00001808 : AT (0x00001808)
+	/* .istack 0x00001808 : AT (0x00001808) */
+	.istack 0x17ff0 : AT (0x17ff0)
 	{
 		_istack = .;
 	}

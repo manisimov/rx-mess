@@ -10,18 +10,12 @@
 #include "uart.h"
 
 
-volatile static uint32_t test_u32;
-
 void uc_init(void)
 {
-    /* Set ICLK clock selector */
-    SYSTEM.SCKCR.BIT.ICK = 0;   // 0 - 96 MHz
-    SYSTEM.SCKCR.BIT.PCK = 1;   // 1 - 48 MHz
-    for(int i = 0; i < 1000; i++)
-    {
-        test_u32++;
-    }
-    SYSTEM.SCKCR.BIT.BCK = 1;   // 1 - 48 MHz
+    /* Clocking = 12MHz                                   */
+    /* I Clock  = 96MHz, B Clock = 24MHz,                 */
+    /* P Clock  = 48MHz                                   */
+    SYSTEM.SCKCR.LONG = 0x00020100;
     /* Test pin as output */
     PORTE.DDR.BIT.B6 = 1;
 }
@@ -70,6 +64,8 @@ void main(void)
     int clockwise = 0;
     uint16_t delay = 6;
 
+    main_loop_timer_start();
+
     // may be start main_loop_timer interrupts only after initialization?
     uart_start();
     while (1) {
@@ -90,22 +86,25 @@ void main(void)
             clockwise = 1;
         }
 
-        //if (clocktime_is_elapsed(timer, CLOCKTIME_1S)) {
-        delay = adc_get_value() / 40;
-        if (clocktime_is_elapsed(timer, delay)) {
-
-            if (clockwise)
-                current_led++;
-            else
-                current_led--;
-            if (current_led == LEDS_SIZE) {
-                current_led = LEDS_LED4;
-            } else if (current_led < 0) {
-                current_led = LEDS_SIZE - 1;
-            }
-
+        if (clocktime_is_elapsed(timer, CLOCKTIME_1S)) {
+            leds_toggle(LEDS_LED10);
             timer = clocktime_now();
         }
+        /* delay = adc_get_value() / 40; */
+        /* if (clocktime_is_elapsed(timer, delay)) { */
+
+        /*     if (clockwise) */
+        /*         current_led++; */
+        /*     else */
+        /*         current_led--; */
+        /*     if (current_led == LEDS_SIZE) { */
+        /*         current_led = LEDS_LED4; */
+        /*     } else if (current_led < 0) { */
+        /*         current_led = LEDS_SIZE - 1; */
+        /*     } */
+
+        /*     timer = clocktime_now(); */
+        /* } */
 
         /* for (int i = 0; i < LEDS_SIZE; i++) { */
         /*     if (i == current_led) { */
