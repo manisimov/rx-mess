@@ -43,6 +43,7 @@ static struct modbus_t modbus;
 
 static void enable_receiver(void) {
     modbus.received_bytes = 0;
+    modbus.expected_size = ADU_MAX_SIZE;
 
     SCI2.SCR.BIT.RE = 1;
     SCI2.SCR.BIT.RIE = 1;
@@ -73,13 +74,21 @@ void INT_Excep_SCI2_ERI2(void) {
 void INT_Excep_SCI2_RXI2(void) {
 
     // todo check status
-
     uint8_t r_byte;
     r_byte = SCI2.RDR;
     leds_toggle(LEDS_LED4);
     modbus.buffer[modbus.received_bytes] = r_byte;
+
+    // Guess size of the message.
+    if (modbus.received_bytes == 1) {
+        // function code byte
+        if (r_byte == 0x04) {
+            modbus.expected_size = 8;
+        }
+    }
+
     modbus.received_bytes++;
-    if (modbus.received_bytes >= ADU_MAX_SIZE) {
+    if (modbus.received_bytes >= modbus.expected_size) {
         disable_receiver();
         modbus.status = STATUS_ADU_PROCESSING;
     }
@@ -154,8 +163,8 @@ void uart_task(void) {
             modbus.status = STATUS_TRANSMITTING;
             enable_transmitter();
         } else {
-            // TODO receive again
+            modbus.status = STATUS_RECEIVING;
+            enable_receiver();
         }
-        
     }
 }

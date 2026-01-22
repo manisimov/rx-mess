@@ -65,8 +65,6 @@ void main(void)
     uint16_t delay = 6;
 
     main_loop_timer_start();
-
-    // may be start main_loop_timer interrupts only after initialization?
     uart_start();
     while (1) {
         // [1] system tasks

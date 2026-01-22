@@ -17,6 +17,7 @@ add_executable (${PROJECT_NAME} src/main.c
                                 src/adc.c
                                 src/uart.c
                                 src/modbus/modbus.c
+                                src/modbus/modbus_crc.c
                                 src/device/startup.S
                                 src/device/vector_table.c
                                 src/device/interrupt_handlers.c
@@ -61,6 +62,14 @@ add_custom_target (gdbl
 
 add_custom_target (cgdbr
                    COMMAND cgdb -d rx-elf-gdb $<TARGET_FILE:${PROJECT_NAME}> -ex 'b main'
+                   -ex 'target remote 127.0.0.1:2331'
+                   -ex 'monitor halt'
+                   -ex 'monitor reset 2'
+                   -x .gdbinit
+                   DEPENDS ${PROJECT_NAME})
+
+add_custom_target (gdbr
+                   COMMAND rx-elf-gdb $<TARGET_FILE:${PROJECT_NAME}> -ex 'b main'
                    -ex 'target remote 127.0.0.1:2331'
                    -ex 'monitor halt'
                    -ex 'monitor reset 2'
