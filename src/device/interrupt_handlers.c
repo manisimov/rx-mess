@@ -274,7 +274,7 @@ void  INT_Excep_MTU0_TGIE0(void){ }
 //;0x01E0  MTU0_TGIF0
 void  INT_Excep_MTU0_TGIF0(void){ }
 //;0x01E4  MTU1_TGIA1				
-void  INT_Excep_MTU1_TGIA1(void){ }
+//void  INT_Excep_MTU1_TGIA1(void){ }
 //;0x01E8  MTU1_TGIB1
 void  INT_Excep_MTU1_TGIB1(void){ }
 //;0x01EC  MTU1_TCIV1

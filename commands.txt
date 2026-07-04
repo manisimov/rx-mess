@@ -1,0 +1,4 @@
+cd /home/mih/Storage/mih/projects/Micrium/Software/EvalBoards
+
+pacat --format=u8 --rate=8000 --channels=1 output.raw
+ffmpeg -i crash8.wav -f u8 -acodec pcm_u8 output.raw

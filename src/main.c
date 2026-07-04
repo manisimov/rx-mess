@@ -8,6 +8,8 @@
 #include "clocktime.h"
 #include "adc.h"
 #include "uart.h"
+#include "sound.h"
+#include "display.h"
 
 
 void uc_init(void)
@@ -57,6 +59,8 @@ void main(void)
     leds_init();
     adc_init();
     uart_init();
+    sound_init();
+    display_init();
 
 
     timer = clocktime_now();
@@ -66,11 +70,15 @@ void main(void)
 
     main_loop_timer_start();
     uart_start();
+    sound_start();
+    display_start();
     while (1) {
         // [1] system tasks
         buttons_task();
         adc_task();
         uart_task();
+        sound_task();
+        display_task();
 
         // [2] main App
         if (buttons_is_pressed(BUTTON_LEFT)) {

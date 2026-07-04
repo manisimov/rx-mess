@@ -12,15 +12,15 @@ struct led_info_t {
 
 static const struct led_info_t leds_info[LEDS_SIZE] = {
     {&PORTD, 5}, // LED4
-    {&PORTE, 3}, // LED5
+    {(volatile struct st_portd *)&PORTE, 3}, // LED5
     {&PORTD, 2}, // LED6
-    {&PORTE, 0}, // LED7
+    {(volatile struct st_portd *)&PORTE, 0}, // LED7
     {&PORTD, 4}, // LED8
-    {&PORTE, 2}, // LED9
+    {(volatile struct st_portd *)&PORTE, 2}, // LED9
     {&PORTD, 1}, // LED10
     {&PORTD, 7}, // LED11
     {&PORTD, 3}, // LED12
-    {&PORTE, 1}, // LED13
+    {(volatile struct st_portd *)&PORTE, 1}, // LED13
     {&PORTD, 0}, // LED14
     {&PORTD, 6}, // LED15
 };

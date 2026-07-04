@@ -22,6 +22,10 @@ def lot_of_bytes(ser):
 def modbus_test(ser):
     message = bytes([0x01, 0x04, 0x00, 0x00, 0x00, 0x02, 0x71, 0xCB])
     ser.write(message)
+    while True:
+        b = ser.read(1)
+        print(b)
+    
     #while True
 
 def main():
