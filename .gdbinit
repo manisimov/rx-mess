@@ -1,1 +1,1 @@
-source gdb_scripts/pp.py
+#source gdb_scripts/pp.py

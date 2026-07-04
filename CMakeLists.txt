@@ -28,7 +28,7 @@ add_executable (${PROJECT_NAME} src/main.c
                )
 
 target_include_directories (${PROJECT_NAME} PRIVATE src src/device src/modbus)
-target_compile_options (${PROJECT_NAME} PRIVATE -mcpu=rx600 -mlittle-endian-data)
+target_compile_options (${PROJECT_NAME} PRIVATE -O0 -mcpu=rx600 -mlittle-endian-data)
 target_link_options (${PROJECT_NAME} PRIVATE "-T${CMAKE_SOURCE_DIR}/src/device/RX62N.ld"
                                              -nostartfiles
                                              -mcpu=rx600

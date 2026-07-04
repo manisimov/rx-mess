@@ -3,6 +3,7 @@
 #include "interrupt_handlers.h"
 #include "clocktime.h"
 #include <stdint.h>
+#include <stddef.h>
 
 // MY reverse direction
 #define LCD_FUNCTION_ZERO    0X28
@@ -12,6 +13,40 @@
      // command sets
 #define LCD_DISPLAY_REVERSE  0x280D
 #define LCD_DISPLAY_NORMAL   0x280C
+
+#define DISPLAY_BUFFER_SIZE (8 * 12 * 8)
+static uint8_t display_buffer[DISPLAY_BUFFER_SIZE];
+
+static void put_pixel(size_t x, size_t y);
+static void put_rectangle(size_t x, size_t y);
+
+static void init_display_buffer(void) {
+    for (size_t i = 0; i < DISPLAY_BUFFER_SIZE; i++) {
+	display_buffer[i] = 0;
+    }
+}
+
+static void put_pixel(size_t x, size_t y) {
+    if (x > 95 || y > 63)
+	return;
+    size_t tile_y = y / 8;
+    size_t byte_y = y % 8;
+    size_t column_x = x;
+    size_t buffer_index = tile_y * 12 * 8 + column_x;
+
+    display_buffer[buffer_index] |= (uint8_t)(0x01 << byte_y);
+    return;
+}
+
+static void put_rectangle(size_t x, size_t y) {
+    int width = 7;
+    int height = 7;
+    for (size_t cx = x; cx < x + width; cx++) {
+	for (size_t cy = y; cy < y + height; cy++) {
+	    put_pixel(cx, cy);
+	}
+    }
+}
 
 enum {
     STATE_CONFIG_LCD,
@@ -128,6 +163,8 @@ void display_init() {
     /* One frame. */
     RSPI0.SPSCR.BYTE = 0x00 ;
 
+    init_display_buffer();
+
     state = STATE_CONFIG_LCD;
 }
 
@@ -136,6 +173,8 @@ void display_start() {
 
 void display_task() {
     static uint64_t timer;
+    static size_t coord_x = 0;
+    static size_t coord_y = 0;
 
     if (state == STATE_CONFIG_LCD) {
         // Set bias booster
@@ -148,7 +187,7 @@ void display_task() {
         send_command(LCD_FUNCTION_ZERO);
         send_command(0x04); // ?
         send_command(LCD_FUNCTION_ONE);
-        send_command(0x7F); // ?
+        send_command(0xdF); // ?
 
         state = STATE_DELAY_AFTER_SETVO;
         timer = clocktime_now();
@@ -163,11 +202,13 @@ void display_task() {
         // set page
         uint8_t page = 0;
         send_command(LCD_FUNCTION_ZERO);
-        send_command((page | 0x40) & 0x4F);
+        //send_command((page | 0x40) & 0x4F);
+	send_command(0x40); // hardcode for now
         // set char
         uint8_t c = 0;
         send_command(LCD_FUNCTION_ZERO);
-        send_command((c | 0x80) & 0xFF);
+        //send_command((c | 0x80) & 0xFF);
+	send_command(0x80);
         state = STATE_SET_NORMAL_SCREEN;
     } else if (state == STATE_SET_NORMAL_SCREEN) {
         send_command(LCD_FUNCTION_ZERO);
@@ -184,7 +225,7 @@ void display_task() {
         uint8_t page;
         for (counter = 0; counter < 8; counter++) {
             // set page
-            uint8_t page = counter;
+            page = counter;
             send_command(LCD_FUNCTION_ZERO);
             send_command((page | 0x40) & 0x4F);
             // set char
@@ -193,9 +234,9 @@ void display_task() {
             send_command((c | 0x80) & 0xFF);
             int column = 0;
             for (column=0; column<128; column++)    {
-                uint8_t data;
-                data = 0x00;
-                send_data(data);
+                //uint8_t data;
+                //data = 0x00;
+                send_data(0x00);
             }
         }
         page = 0;
@@ -204,77 +245,55 @@ void display_task() {
         // set char
         send_command(LCD_FUNCTION_ZERO);
         send_command((0 | 0x80) & 0xFF);
+
+        timer = clocktime_now();
         state = STATE_TEST_PATTERN;
     } else if (state == STATE_TEST_PATTERN) {
-        // set line
-        int counter;
-        for (counter = 0; counter < 8; counter++) {
-            // set line
-            send_command(LCD_FUNCTION_ZERO);
-            send_command(0x40);
-            send_command(0x04); //
-            // set char
-            send_command(LCD_FUNCTION_ZERO);
-            send_command((0 | 0x80) & 0xFF);
-            // set page
-            send_command(LCD_FUNCTION_ZERO);
-            send_command((counter | 0x40) & 0x4F);
-            for (int column=0; column<16; column++) {
-                send_data(0xFF);
-                send_data(0x00);
-                send_data(0x00);
-                send_data(0x00);
-                send_data(0x00);
-                send_data(0x00);
-                send_data(0x00);
-                send_data(0x00);
-            }
 
-        }
+        if (!clocktime_is_elapsed(timer, 50 * CLOCKTIME_10mS)) {
+//        if (!clocktime_is_elapsed(timer, CLOCKTIME_1S)) {
+            //state = STATE_SET_FRAMERATE;
+	    
+        } else {
+	    // set line
+	    int counter;
+	    size_t dbi = 0; // display buffer index
+	    for (counter = 0; counter < 8; counter++) {
+		// set line
+		send_command(LCD_FUNCTION_ZERO);
+		send_command(0x40);
+		send_command(0x04); //
+		// set char
+		send_command(LCD_FUNCTION_ZERO);
+		send_command((0 | 0x80) & 0xFF);
+		// set page
+		send_command(LCD_FUNCTION_ZERO);
+		send_command((counter | 0x40) & 0x4F);
+		for (int column=0; column<16; column++) {
+		    if (column > 11) {
+			for (int k = 0; k < 8; k++)
+			    send_data(0xFF);
+		    } else {
+			for (int k = 0; k < 8; k++)
+			    send_data(display_buffer[dbi++]);
+		    }
+		}
 
-        //send_data(0xFF);
-
-        /* for (int count = 0; count < 1; count++) { */
-
-
-
-        /*     // set column */
-
-        /*     int column = 0; */
-        /*     for (column=0; column<10; column++) { */
-        /*         send_data(0x0F); */
-        /*     } */
-        /*     //send_data(0xFF); */
-        /* } */
-#if 0
-        for (counter = 0; counter < 8; counter++) {
-            // set page
-            uint8_t page = counter;
-            send_command(LCD_FUNCTION_ZERO);
-            send_command((page | 0x40) & 0x4F);
-            // set char
-            uint8_t c = 0;
-            send_command(LCD_FUNCTION_ZERO);
-            send_command((c | 0x80) & 0xFF);
-            int column = 0;
-            for (column=0; column<128; column++)    {
-                uint8_t data;
-                if (column < 20) {
-                    data = 0x0F;
-                } else {
-                    data = 0x00;
-                }
-                send_data(data);
-            }
-        }
-#endif
-        /* page = 0; */
-        /* send_command(LCD_FUNCTION_ZERO); */
-        /* send_command((page | 0x40) & 0x4F); */
-        /* // set char */
-        /* send_command(LCD_FUNCTION_ZERO); */
-        /* send_command((0 | 0x80) & 0xFF); */
-        state = STATE_END;
+	    }
+            timer = clocktime_now();
+	    //state = STATE_END;
+	    init_display_buffer();
+	    put_rectangle(coord_x, coord_y);
+	    coord_x++;
+	    if (coord_x > 95) {
+		coord_x = 0;
+		coord_y += 7;
+	    }
+	    if (coord_y > 63) {
+		coord_x = 0;
+		coord_y = 0;
+	    }
+	}
     } else {
         // END
     }
