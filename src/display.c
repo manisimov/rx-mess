@@ -193,7 +193,7 @@ void display_task() {
         timer = clocktime_now();
     } else if (state == STATE_DELAY_AFTER_SETVO) {
         if (clocktime_is_elapsed(timer, 6 * CLOCKTIME_10mS)) {
-            state = STATE_SET_FRAMERATE;
+        state = STATE_SET_FRAMERATE;
         }
     } else if (state == STATE_SET_FRAMERATE) {
         // set frame rate

@@ -108,7 +108,7 @@ void  INT_Excep_USB0_D0FIFO0(void){ }
 //;0x0094  USB0_D1FIFO0
 void  INT_Excep_USB0_D1FIFO0(void){ }
 //;0x0098  USB0_USBI0
-void  INT_Excep_USB0_USBI0(void){ }
+//void  INT_Excep_USB0_USBI0(void){ }
 //;0x009C  Reserved
     
 //;0x00A0  USB1_D0FIFO1

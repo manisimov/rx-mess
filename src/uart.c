@@ -116,13 +116,13 @@ void  INT_Excep_SCI2_TEI2(void) {
 }
 
 void uart_init(void) {
-    SYSTEM.MSTPCRB.BIT.MSTPB29 = 0;
+    SYSTEM.MSTPCRB.BIT.MSTPB29 = 0; // enable clocks
 
-    SCI2.SCR.BYTE = 0;
-    PORT5.ICR.BIT.B2 = 1;
+    SCI2.SCR.BYTE = 0; // 
+    PORT5.ICR.BIT.B2 = 1; // enable P52 input buffer
     SCI2.SMR.BYTE = 0;
 
-    IOPORT.PFFSCI.BIT.SCI2S = 1;
+    IOPORT.PFFSCI.BIT.SCI2S = 1; // set P52 as Rx, P50 as Tx
     // for bit rate B : 19200
     // PCLK = 48 * 10^6
     SCI2.BRR = 77;

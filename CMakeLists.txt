@@ -18,6 +18,7 @@ add_executable (${PROJECT_NAME} src/main.c
                                 src/uart.c
                                 src/sound.c
                                 src/display.c
+                                src/usbd.c
                                 src/modbus/modbus.c
                                 src/modbus/modbus_crc.c
                                 src/device/startup.S

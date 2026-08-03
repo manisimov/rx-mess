@@ -10,6 +10,7 @@
 #include "uart.h"
 #include "sound.h"
 #include "display.h"
+#include "usbd.h"
 
 
 void uc_init(void)
@@ -72,6 +73,7 @@ void main(void)
     uart_start();
     sound_start();
     display_start();
+    usbd_init();
     while (1) {
         // [1] system tasks
         buttons_task();
