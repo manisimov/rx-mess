@@ -2,5 +2,6 @@
 #define USBD_H
 
 void usbd_init(void);
+void usbd_task(void);
 
 #endif // USBD_H

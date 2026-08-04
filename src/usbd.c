@@ -5,6 +5,7 @@ unsigned short test;
 
 void __attribute__ ((interrupt)) INT_Excep_USB0_USBI0(void)  {
     test = USB0.INTSTS0.WORD;
+    USB0.INTSTS0.BIT.VBINT = 0;
 }
 
 void usbd_init(void) {
@@ -26,10 +27,17 @@ void usbd_init(void) {
 
     USB0.SYSCFG.BIT.USBE = 0;
     USB0.SYSCFG.BIT.SCKE = 1;
+    // while !USB0.SYSCFG.BIT.SCKE ???
     USB0.SYSCFG.BIT.USBE = 1;
     USB0.D0FIFOSEL.WORD = 0u;
     USB0.D1FIFOSEL.WORD = 0u;
+
+    USB0.SYSCFG.BIT.DPRPU = 1; // Enable pull-up on D+
     USB0.INTENB0.BIT.VBSE = 1;
     USB0.INTENB0.BIT.DVSE = 1;
 
+}
+
+void usbd_task(void) {
+    
 }
